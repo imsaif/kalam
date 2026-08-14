@@ -30,4 +30,8 @@ check "emulator-boot.sh gates reuse on a pm health probe, not just adb devices" 
 check "emulator-boot.sh honors KALAM_FORCE_COLD and kills the running instance first (not just skips reuse)" \
   bash -c "grep -A8 'KALAM_FORCE_COLD:-0}\" = \"1\"' scripts/emulator-boot.sh | grep -q 'kill_and_wait_for_detach'"
 
+check "apk-budget.sh is executable" test -x scripts/apk-budget.sh
+check "apk-budget.sh fails when no APK is built" \
+  bash -c '! KALAM_APK=/tmp/__missing__.apk scripts/apk-budget.sh 2>/dev/null'
+
 exit "$fail"
