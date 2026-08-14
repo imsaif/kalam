@@ -5,7 +5,13 @@ description: Use when verifying that a Kalam feature works with the radio off, b
 
 # Offline check
 
-Kalam's second inviolable rule is that every feature works with the radio off.
+Kalam's second inviolable rule is that a session, once started, never depends on
+the network.
+
+Scope note: setup is exempt. First run may legitimately require a connection to
+fetch the roster and any content beyond the bundled starter pack. What must never
+require one is a session already underway, or a session starting on a device that
+was set up days or weeks ago. Test the latter, not the former.
 This skill verifies that claim rather than assuming it. A feature that has never
 been run with airplane mode enabled has not been tested.
 

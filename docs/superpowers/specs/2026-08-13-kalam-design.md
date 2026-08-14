@@ -18,7 +18,8 @@
 
 ## 1. One sentence
 
-An offline-first Android app that turns an untrained literate teenager into an
+An Android app, set up online and then usable indefinitely without a
+connection, that turns an untrained literate teenager into an
 effective foundational literacy and numeracy tutor for five out-of-school
 children, by giving them an AI-planned, step-by-step 20-minute session script
 each day.
@@ -63,7 +64,7 @@ configuration for both safeguarding and compliance.
 | Constraint | Value | Consequence |
 |---|---|---|
 | Price signal | Rs 5 per child per month | Accessibility signal, not a break-even target. Founder subsidises. |
-| Connectivity | Intermittent 2G/3G, online briefly most days | Offline-first. Sync payload under 8 KB per group per day each way. |
+| Connectivity | Intermittent 2G/3G, online briefly most days | **Setup may require a connection; sessions never do.** Once a centre is set up, it runs indefinitely offline and syncs opportunistically. Sync payload under 8 KB per group per day each way, plus content deltas of roughly 30 KB per new activity. |
 | Device | Shared center Android, 2 to 4 GB RAM | APK under 25 MB, cold start under 2s. |
 | Language | Telugu only in v1 | All strings, audio and lesson templates live in a swappable language pack. |
 | AI spend | **$25/month hard cap** | Above the cap, deterministic local planning takes over. No session ever breaks. |
@@ -106,10 +107,16 @@ the hard cap.
 Native **Kotlin + Jetpack Compose**, `minSdk 24`. Not Flutter or React Native:
 on a 2 GB handset, APK size, cold start and battery all favour native.
 
-- **Room** for all local state (roster, plans, results). The app is fully
-  functional with the radio off.
-- **WorkManager** for sync. The UI never waits on a network call.
-- **MediaPlayer** over pre-bundled OGG/Opus audio. No runtime TTS.
+- **Room** for all local state (roster, plans, results, content index). Once a
+  centre is set up, every session runs from local state alone.
+- **WorkManager** for sync, both session data and content deltas. The UI never
+  waits on a network call, and no session ever blocks on one.
+- **MediaPlayer** over OGG/Opus audio held on device, whether bundled in the APK
+  or synced later. No runtime TTS.
+- **First run may require a connection**, to fetch the roster and any content
+  beyond the bundled starter pack. This is the one point where the app is allowed
+  to need the network, and it is a supervised setup step rather than something a
+  teen encounters mid-session.
 
 Budgets: APK under 25 MB, cold start under 2 seconds on a 2 GB device.
 
@@ -276,21 +283,45 @@ early operations).
 `audio` is what the child hears. `teenScript` is Telugu text the teen reads
 aloud. Both are human-authored.
 
-### 8.3 Audio and assets ship inside the APK
+### 8.3 A bundled starter pack, then incremental sync
 
 Telugu prompts encode as **Opus in OGG, 24 kbps mono**, roughly 3 KB per second.
 300 prompts averaging 5 seconds is about **4.5 MB**. Illustrations as WebP at
 roughly 15 KB each add another 4.5 MB.
 
-The entire content library therefore ships in the APK. No content download, no
-CDN, no first-run wait on 2G, no Play Asset Delivery. The 2G constraint that
-shapes sync does not apply to content, because content is static and it fits.
+**The APK ships a starter pack; everything after that arrives as deltas.**
+
+An earlier version of this spec shipped the entire library inside the APK and
+forbade content downloads outright. That was wrong, and the arithmetic shows why.
+Content is the product here: activities get added continuously, and that is the
+main ongoing work of the project. If the library lives only in the APK, every new
+activity requires a Play Store release and a full re-download.
+
+| Unit | Size | Time on EDGE at ~5 KB/s |
+|---|---:|---:|
+| One activity (5s Opus + one WebP) | ~30 KB | ~10 seconds |
+| Ten activities | ~300 KB | ~1 minute |
+| Full APK re-download | ~10 MB | ~35 minutes |
+
+Per-activity sync is trivially cheap on 2G. Whole-app updates are not. Bundling
+everything therefore made routine content updates effectively impossible for
+exactly the users the offline constraint was meant to protect.
+
+The design is therefore:
+
+- **Bundled in the APK:** enough activities for a centre's first weeks, so a
+  device that has never had a connection is still usable on day one. Measured
+  app size is 0.62 MB against a 25 MB budget, so this costs almost nothing.
+- **Synced as deltas:** every activity added afterwards, fetched per activity
+  with its audio and image, resumable across a flaky link, verified by checksum.
+- **Never required mid-session:** content the current plan references is
+  guaranteed present before a session starts, or that activity is not planned.
 
 ### 8.4 Human voice, not TTS
 
 A six-year-old disengages from a synthetic voice long before a warm human one,
-and low-end Telugu TTS coverage is unverified. Since audio fits in the APK, TTS
-buys nothing.
+and low-end Telugu TTS coverage is unverified. Recorded audio is small enough to
+bundle and to sync incrementally, so TTS buys nothing.
 
 The largest genuine cost in this project is recording several hundred Telugu
 prompts with a native speaker who is good with children. Founder subsidy is
@@ -412,6 +443,8 @@ TDD throughout.
 | R4 | Recording several hundred Telugu prompts is the largest real cost | Budget founder subsidy here first. Script all prompts before booking studio time. |
 | R5 | Cold start and frame times on a 2 GB device are unproven | `apk-budget-auditor` gates every build. Test on real hardware, not only the emulator. |
 | R6 | "Kalam" evokes a real person the project does not control, and `org.kalam.learn` asserts a domain the project does not own | Never imply endorsement; visual identity is a pen, not a portrait. Before the application ID is fixed, verify three things: `kalam.org` (or an alternative reverse-DNS domain actually owned), Play Store name collisions, and any existing Indian ed-tech product called Kalam. A published Android application ID cannot be changed, so treat `org.kalam.learn` as provisional until those checks pass. |
+| R8 | **Setup now requires a connection.** A centre with no usable signal on setup day cannot be onboarded, where the previous all-in-the-APK design could be sideloaded and run cold. | Accepted deliberately: it buys per-activity content updates, which the bundled-only design made effectively impossible over 2G. Mitigations: the bundled starter pack means only the roster is strictly required at first run, so setup needs minutes of signal rather than an hour; and the sideload path stays a first-class requirement, so a supervisor can carry a configured device to a centre that has none. Watch during the pilot for centres that cannot be set up at all. |
+| R9 | Content deltas over a flaky 2G link can arrive corrupt or half-written, and a session that references a half-synced activity would fail in front of five children | Fetch per activity, not per batch; verify each by checksum before marking it available; never plan an activity whose assets are not verified present. A partially synced bank must be indistinguishable from a smaller bank, never from a broken one. |
 | R7 | Prompt caching silently stops working if the cached block drops below 4,096 tokens (Claude Haiku 4.5's minimum cacheable prefix) | No error is raised; cost roughly triples with no visible symptom. Assert `cache_read_input_tokens > 0` on every run after the first call, and add a test that fails if the rendered rubric plus activity bank falls below 5,000 tokens. See section 7.3. |
 
 ## 14. Success criteria for the pilot

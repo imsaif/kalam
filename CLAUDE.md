@@ -9,8 +9,11 @@ children, guided step by step by the app.
 1. **No AI-generated text ever reaches a child.** The planner selects and orders
    IDs from a human-written, human-recorded activity bank. If an ID is not in
    the bank, the plan is rejected.
-2. **Every feature works with the radio off.** The UI never waits on a network
-   call. Sync happens through WorkManager, never in a screen.
+2. **A session, once started, never depends on the network.** The UI never waits
+   on a network call; sync happens through WorkManager, never in a screen. A
+   teen with five children in front of them cannot have the session die because
+   signal dropped. Setup is the one exception: first run may need a connection
+   to fetch the roster and content beyond the bundled starter pack.
 3. **No child PII leaves the device.** The server sees pseudonymous IDs only.
    There is no login, no phone number, no email, no photo, no voice recording.
 
