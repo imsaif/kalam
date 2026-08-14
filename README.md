@@ -1,6 +1,7 @@
 # Kalam
 
-An offline-first Android app that helps out-of-school children in rural
+An Android app, set up online and then usable indefinitely without a
+connection, that helps out-of-school children in rural
 Telangana learn to read and count.
 
 A literate teenager runs a 20-minute session for five children, guided

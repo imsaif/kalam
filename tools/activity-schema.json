@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kalam activity bank entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "level",
+    "skill",
+    "audio",
+    "teenScript",
+    "visual",
+    "durationMin",
+    "successCriteria"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9]+)+$",
+      "description": "Dotted lowercase, e.g. tel.akshara.ka.trace"
+    },
+    "level": { "type": "integer", "minimum": 1, "maximum": 8 },
+    "skill": {
+      "type": "string",
+      "enum": [
+        "akshara-recognition",
+        "akshara-blending",
+        "sight-words",
+        "number-sense",
+        "place-value",
+        "early-operations"
+      ]
+    },
+    "audio": {
+      "type": "string",
+      "pattern": "^te/[a-z0-9_]+\\.ogg$",
+      "description": "Telugu language pack only in v1"
+    },
+    "teenScript": { "type": "string", "minLength": 1 },
+    "visual": { "type": "string", "pattern": "^img/[a-z0-9_]+\\.webp$" },
+    "durationMin": { "type": "integer", "minimum": 1, "maximum": 20 },
+    "successCriteria": { "type": "string", "minLength": 1 }
+  }
+}

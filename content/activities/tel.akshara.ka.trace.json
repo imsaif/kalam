@@ -1,0 +1,10 @@
+{
+  "id": "tel.akshara.ka.trace",
+  "level": 2,
+  "skill": "akshara-recognition",
+  "audio": "te/akshara_ka_trace.ogg",
+  "teenScript": "పిల్లలందరూ కలిసి 'క' అని చెప్పండి. తరువాత గాలిలో 'క' రాయమని చెప్పండి.",
+  "visual": "img/akshara_ka.webp",
+  "durationMin": 4,
+  "successCriteria": "3 of 4 correct"
+}
