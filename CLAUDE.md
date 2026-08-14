@@ -34,6 +34,7 @@ children, guided step by step by the app.
 | Radio off / on | `scripts/emulator-net.sh airplane-on` / `airplane-off` |
 | APK budget check | `scripts/apk-budget.sh` |
 | Validate activity bank | `node tools/validate-activities.mjs content/activities` |
+| Run full local CI | `scripts/ci-local.sh` |
 
 ## Layout
 

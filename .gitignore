@@ -7,6 +7,7 @@ build/
 captures/
 .externalNativeBuild
 .cxx
+.kotlin/
 node_modules/
 *.apk
 *.aab

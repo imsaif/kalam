@@ -56,6 +56,19 @@ expect_exit "block-forbidden-permissions.sh fails closed on unparseable JSON" 2 
   "$HOOKS/block-forbidden-permissions.sh" \
   'this is not json at all'
 
+# F5 (review finding): expect_exit only checks exit codes, discarding
+# stdout/stderr. That means the fail-closed diagnostic message itself --
+# the thing that makes a payload-format change loud and diagnosable within
+# seconds -- could be silently deleted and this suite would stay green. This
+# check asserts the message is actually emitted on stderr, not just that the
+# hook exits 2.
+stderr_out=$(echo 'this is not json at all' | bash "$HOOKS/block-forbidden-permissions.sh" 2>&1 >/dev/null)
+if printf '%s' "$stderr_out" | grep -q "could not parse its input payload as"; then
+  echo "ok   - block-forbidden-permissions.sh emits its parse-failure diagnostic message"
+else
+  echo "FAIL - block-forbidden-permissions.sh emits its parse-failure diagnostic message (message not found on stderr)"; fail=1
+fi
+
 expect_exit "validate-activity-json.sh fails closed on unparseable JSON" 2 \
   "$HOOKS/validate-activity-json.sh" \
   'this is not json at all'
