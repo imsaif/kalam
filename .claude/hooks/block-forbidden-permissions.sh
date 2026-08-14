@@ -8,12 +8,39 @@ set -uo pipefail
 
 payload=$(cat)
 
+# Fail CLOSED on a genuine JSON parse failure: if we cannot read the payload
+# at all, we do not know what is being written, so we must not wave it
+# through. The node process exits 1 (distinguishable from a successful parse
+# that simply has no file_path) precisely when JSON.parse throws.
 file_path=$(printf '%s' "$payload" | node -e '
   let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
     try { const j = JSON.parse(s); process.stdout.write(j?.tool_input?.file_path ?? ""); }
-    catch { process.stdout.write(""); }
+    catch { process.exit(1); }
   });
 ')
+parse_rc=$?
+
+if [ "$parse_rc" -ne 0 ]; then
+  cat >&2 <<'EOF'
+BLOCKED: block-forbidden-permissions.sh could not parse its input payload as
+JSON.
+
+This most likely means Claude Code's tool-call payload format changed, not
+that anything unsafe was attempted. This hook enforces child-safety
+permission constraints by scanning the payload's content; if it cannot parse
+the payload it cannot see what is being written, so it fails closed rather
+than silently allowing the edit through.
+
+To fix: dump the raw stdin this hook received, compare it against what
+.claude/hooks/block-forbidden-permissions.sh expects (tool_input.file_path,
+tool_input.content/new_string/new_str, tool_input.edits[].new_string), and
+update the extractor to match the new shape.
+EOF
+  exit 2
+fi
+
+# A payload that parsed fine but has no file_path is not a parse failure and
+# is legitimately allowed through here (nothing to guard).
 
 # Only guard manifests.
 case "$file_path" in
