@@ -19,6 +19,18 @@ class SessionShellStateTest {
     }
 
     @Test
+    fun sessionWithFourActivitiesIsWithinBudget() {
+        val state = SessionShellState(groupName = "g_41", activityCount = 4, totalMinutes = 20)
+        assertTrue(state.isWithinSessionBudget())
+    }
+
+    @Test
+    fun sessionWithSixActivitiesIsWithinBudget() {
+        val state = SessionShellState(groupName = "g_41", activityCount = 6, totalMinutes = 20)
+        assertTrue(state.isWithinSessionBudget())
+    }
+
+    @Test
     fun sessionWithFewerThanFourActivitiesIsRejected() {
         val state = SessionShellState(groupName = "g_41", activityCount = 3, totalMinutes = 12)
         assertFalse(state.isWithinSessionBudget())
