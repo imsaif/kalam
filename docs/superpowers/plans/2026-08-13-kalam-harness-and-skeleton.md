@@ -71,11 +71,15 @@ The versions above are pinned in `gradle/libs.versions.toml`. If dependency reso
 **Files:**
 - Create: `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `app/build.gradle.kts`, `gradle.properties`, `.gitignore`, `CLAUDE.md`
 - Create: `app/src/main/AndroidManifest.xml`
-- Create: `app/src/test/java/org/kalam/learn/BuildSanityTest.kt`
+- Create: `app/src/main/java/org/kalam/learn/KalamConstants.kt`
+- Create: `app/src/test/java/org/kalam/learn/KalamConstantsTest.kt`
 
 **Interfaces:**
 - Consumes: nothing (first task)
-- Produces: a Gradle project where `./gradlew :app:testDebugUnitTest` and `./gradlew :app:assembleDebug` succeed. Application ID `org.kalam.learn`. Version catalog accessors `libs.androidx.core.ktx`, `libs.compose.bom`, `libs.androidx.activity.compose`, `libs.compose.ui`, `libs.compose.material3`, `libs.junit`, `libs.androidx.test.ext.junit`, `libs.androidx.test.runner`, `libs.compose.ui.test.junit4`, `libs.compose.ui.test.manifest`.
+- Produces:
+  - A Gradle project where `./gradlew :app:testDebugUnitTest` and `./gradlew :app:assembleDebug` succeed. Application ID `org.kalam.learn`.
+  - `object KalamConstants` with `MAX_SESSION_MINUTES = 20`, `MIN_ACTIVITIES = 4`, `MAX_ACTIVITIES = 6`, `CHILDREN_PER_GROUP = 5`. Task 2 reads these; do not redeclare them anywhere.
+  - Version catalog accessors `libs.androidx.core.ktx`, `libs.compose.bom`, `libs.androidx.activity.compose`, `libs.compose.ui`, `libs.compose.ui.graphics`, `libs.compose.ui.tooling.preview`, `libs.compose.material3`, `libs.junit`, `libs.androidx.test.ext.junit`, `libs.androidx.test.runner`, `libs.compose.ui.test.junit4`, `libs.compose.ui.test.manifest`.
 
 - [ ] **Step 1: Generate the Gradle wrapper**
 
@@ -203,7 +207,6 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        resourceConfigurations += listOf("te", "en")
     }
 
     buildTypes {
@@ -289,9 +292,12 @@ Create `app/src/main/AndroidManifest.xml`:
 </manifest>
 ```
 
-- [ ] **Step 5: Write the failing sanity test**
+- [ ] **Step 5: Write the failing constants test**
 
-Create `app/src/test/java/org/kalam/learn/BuildSanityTest.kt`:
+These are the session invariants from the spec. They live in one file because
+Task 2's screen and, later, the planner validator all need the same numbers.
+
+Create `app/src/test/java/org/kalam/learn/KalamConstantsTest.kt`:
 
 ```kotlin
 package org.kalam.learn
@@ -299,34 +305,60 @@ package org.kalam.learn
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class BuildSanityTest {
+class KalamConstantsTest {
+
     @Test
-    fun applicationIdIsKalam() {
-        assertEquals("org.kalam.learn", BuildConfig.APPLICATION_ID)
+    fun sessionBudgetIsTwentyMinutes() {
+        assertEquals(20, KalamConstants.MAX_SESSION_MINUTES)
+    }
+
+    @Test
+    fun planHoldsFourToSixActivities() {
+        assertEquals(4, KalamConstants.MIN_ACTIVITIES)
+        assertEquals(6, KalamConstants.MAX_ACTIVITIES)
+    }
+
+    @Test
+    fun groupIsFiveChildren() {
+        assertEquals(5, KalamConstants.CHILDREN_PER_GROUP)
     }
 }
 ```
 
 - [ ] **Step 6: Run the test to verify it fails**
 
-Run: `./gradlew :app:testDebugUnitTest --tests '*BuildSanityTest*'`
-Expected: FAIL with `Unresolved reference: BuildConfig`, because `buildConfig` is not enabled yet.
+Run: `./gradlew :app:testDebugUnitTest --tests '*KalamConstantsTest*'`
+Expected: FAIL with `Unresolved reference: KalamConstants`. This is a genuine
+red test: the file does not exist yet.
 
-- [ ] **Step 7: Enable BuildConfig generation**
+- [ ] **Step 7: Write the constants**
 
-In `app/build.gradle.kts`, change the `buildFeatures` block to:
+Create `app/src/main/java/org/kalam/learn/KalamConstants.kt`:
 
 ```kotlin
-    buildFeatures {
-        compose = true
-        buildConfig = true
-    }
+package org.kalam.learn
+
+/**
+ * Session invariants from the design spec. Every component that reasons about
+ * plan shape reads them from here, so there is exactly one place to change.
+ */
+object KalamConstants {
+    /** A session is 20 minutes. This is fixed; the activity count is what varies. */
+    const val MAX_SESSION_MINUTES = 20
+
+    /** A plan holds 4 to 6 activities whose durations sum to MAX_SESSION_MINUTES or fewer. */
+    const val MIN_ACTIVITIES = 4
+    const val MAX_ACTIVITIES = 6
+
+    /** One teen, one phone, five children. All five take part in every activity. */
+    const val CHILDREN_PER_GROUP = 5
+}
 ```
 
 - [ ] **Step 8: Run the test to verify it passes**
 
-Run: `./gradlew :app:testDebugUnitTest --tests '*BuildSanityTest*'`
-Expected: PASS.
+Run: `./gradlew :app:testDebugUnitTest --tests '*KalamConstantsTest*'`
+Expected: PASS, 3 tests.
 
 - [ ] **Step 9: Verify a debug APK assembles**
 
@@ -421,7 +453,7 @@ git commit -m "feat: Gradle scaffold, manifest permission allowlist, root CLAUDE
 - Create: `app/src/androidTest/java/org/kalam/learn/SmokeTest.kt`
 
 **Interfaces:**
-- Consumes: the Gradle project and Compose dependencies from Task 1.
+- Consumes: the Gradle project and Compose dependencies from Task 1, and `org.kalam.learn.KalamConstants`.
 - Produces:
   - `data class SessionShellState(val groupName: String, val activityCount: Int, val totalMinutes: Int)`
   - `fun SessionShellState.isWithinSessionBudget(): Boolean`
@@ -490,13 +522,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import org.kalam.learn.KalamConstants
 
 const val SESSION_SHELL_TEST_TAG = "session_shell"
-
-/** The invariant from the spec: a session is 20 minutes and holds 4 to 6 activities. */
-private const val MAX_SESSION_MINUTES = 20
-private const val MIN_ACTIVITIES = 4
-private const val MAX_ACTIVITIES = 6
 
 data class SessionShellState(
     val groupName: String,
@@ -504,9 +532,13 @@ data class SessionShellState(
     val totalMinutes: Int,
 )
 
+/**
+ * The invariant from the spec: a session is 20 minutes and holds 4 to 6
+ * activities. The numbers live in [KalamConstants]; never redeclare them here.
+ */
 fun SessionShellState.isWithinSessionBudget(): Boolean =
-    totalMinutes <= MAX_SESSION_MINUTES &&
-        activityCount in MIN_ACTIVITIES..MAX_ACTIVITIES
+    totalMinutes <= KalamConstants.MAX_SESSION_MINUTES &&
+        activityCount in KalamConstants.MIN_ACTIVITIES..KalamConstants.MAX_ACTIVITIES
 
 @Composable
 fun SessionShellScreen(
@@ -865,6 +897,12 @@ Create `tools/package.json`:
 Run: `cd tools && npm install && cd ..`
 Expected: `tools/node_modules/` and `tools/package-lock.json` exist.
 
+**`tools/package-lock.json` must be committed.** Both `scripts/ci-local.sh` and
+`.github/workflows/ci.yml` run `npm ci`, which fails hard when the lockfile is
+missing or out of sync with `package.json`. `.gitignore` excludes `node_modules/`
+but not the lockfile; confirm with `git status --short tools/` that the lockfile
+is staged before the commit at the end of this task.
+
 - [ ] **Step 2: Write the failing validator test**
 
 Create `tools/validate-activities.test.mjs`:
@@ -1151,7 +1189,7 @@ git commit -m "feat: activity bank schema, validator and authoring rules"
 - Create: `.claude/hooks/hooks.test.sh`
 
 **Interfaces:**
-- Consumes: `tools/validate-activities.mjs` from Task 4.
+- Consumes: `tools/validate-activities.mjs` from Task 4, and **Node 24 on PATH** (the hooks parse their JSON payload with `node`, so this task cannot run on a machine without it).
 - Produces: two hook scripts that read a Claude Code hook payload as JSON on stdin. `block-forbidden-permissions.sh` exits 2 (blocking) when the payload would write a forbidden permission into a manifest, 0 otherwise. `validate-activity-json.sh` exits 2 when a written activity file fails validation, 0 otherwise.
 
 - [ ] **Step 1: Write the failing hook test**
@@ -1279,6 +1317,13 @@ Create `.claude/hooks/validate-activity-json.sh`:
 #!/usr/bin/env bash
 # PostToolUse hook. Any write under content/activities/ must satisfy the
 # activity schema, or the write is reported back to Claude as a failure.
+#
+# NOTE: this validates the WHOLE directory, not just the edited file, and that
+# is deliberate. Two of the validator's checks are inherently directory-wide:
+# duplicate ids across files, and filename-must-equal-id. Narrowing this to the
+# single edited file would silently drop both. The cost is that one pre-existing
+# invalid activity blocks edits to every other activity until it is fixed, which
+# is the intended failure mode: a broken bank should be loud, not deferred.
 set -uo pipefail
 
 payload=$(cat)
@@ -1406,6 +1451,11 @@ Create `scripts/apk-budget.sh`:
 # Assert Kalam's APK size budget. The spec's limit is 25 MB, chosen so the whole
 # Telugu audio and image library ships inside the APK and no content download is
 # needed over 2G.
+#
+# NOTE: this measures the UNSIGNED release APK, so the number is a floor, not the
+# figure Play reports. Signing adds a v2/v3 signature block. A build sitting at
+# 24.9 MB here is not comfortably passing; treat anything above ~24 MB as needing
+# a real signed measurement before you believe it.
 set -euo pipefail
 
 LIMIT_BYTES="${KALAM_APK_LIMIT_BYTES:-26214400}"   # 25 MiB
