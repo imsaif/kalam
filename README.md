@@ -1,18 +1,9 @@
 # Kalam
 
-An offline-first Android app that helps out-of-school children in rural
-Telangana learn to read and count.
+Kalam is a Claude plugin for village teachers and volunteers teaching young children with almost nothing: outdoors or in a small school, no board, books or paper, mixed ages together, on a phone with a weak signal.
 
-A literate teenager runs a 20-minute session for five children, guided
-step-by-step by the app. An AI plans each day's session from yesterday's
-results. The children hear only human-recorded Telugu, never AI-generated text.
+The plugin lives in the plugin folder; its own README describes what it does, example prompts, data use and support.
 
-**Status:** design approved, implementation not started.
+Earlier design notes for an Android app (August 2026) are kept in docs for reference. That design has been replaced by the plugin approach.
 
-- Design spec: [`docs/superpowers/specs/2026-08-13-kalam-design.md`](docs/superpowers/specs/2026-08-13-kalam-design.md)
-
-## Three inviolable rules
-
-1. No AI-generated text ever reaches a child.
-2. Every feature works with the radio off.
-3. No child PII leaves the device.
+Privacy: see PRIVACY.md. Licence: MIT.
