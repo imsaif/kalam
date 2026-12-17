@@ -10,7 +10,17 @@
   "homepage": "https://github.com/imsaif/kalam",
   "repository": "https://github.com/imsaif/kalam",
   "license": "MIT",
-  "keywords": ["education", "teaching", "primary", "village", "india", "low-resource", "multigrade"],
+  "keywords": [
+    "education",
+    "teaching",
+    "primary",
+    "village",
+    "india",
+    "low-resource",
+    "multigrade"
+  ],
   "privacyPolicyUrl": "https://github.com/imsaif/kalam/blob/main/PRIVACY.md",
-  "termsOfServiceUrl": "https://github.com/imsaif/kalam/blob/main/TERMS.md"
+  "termsOfServiceUrl": "https://github.com/imsaif/kalam/blob/main/TERMS.md",
+  "supportUrl": "https://github.com/imsaif/kalam/issues",
+  "documentationUrl": "https://github.com/imsaif/kalam/blob/main/plugin/README.md"
 }
