@@ -1,0 +1,8 @@
+{
+  "name": "kalam",
+  "owner": { "name": "Imran Mohammed", "url": "https://github.com/imsaif" },
+  "metadata": { "description": "Kalam: help for village teachers teaching with almost nothing." },
+  "plugins": [
+    { "name": "kalam", "source": "./plugin", "description": "Short, phone-friendly teaching help for village teachers, in their own language." }
+  ]
+}
