@@ -5,7 +5,7 @@ Kalam helps village teachers and volunteers who teach young children with almost
 Every answer is short enough to read while children wait, written in the teacher's own language and script, uses only what is there (the ground, stones, sticks, leaves, fingers, the children themselves), handles mixed ages at once, and includes the exact words to say aloud to the children.
 
 ## How to use it
-Install the plugin, then simply describe your situation to Claude in your own words and language. Kalam switches on by itself when you ask for teaching help like this. You do not need any special words.
+Add Kalam to Claude, then simply describe your situation to Claude in your own words and language. Kalam switches on by itself when you ask for teaching help like this. You do not need any special words.
 
 ## Example prompts
 - "i teach 22 kids age 6 to 10 under a tree. no board no books. want to teach addition to small ones and something for big ones. 30 min"

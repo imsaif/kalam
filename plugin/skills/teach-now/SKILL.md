@@ -1,11 +1,11 @@
 ---
 name: teach-now
-description: Use when a teacher, volunteer or older sibling is teaching young children (about ages 4 to 12) and needs help right now with little or nothing to teach with, such as outdoors under a tree, in a village or small rural school, with no board, books or paper, or with children of mixed ages together. Also use for short urgent classroom messages ("kids restless", "they don't get it", "10 min left", "what do I do now") and for teaching questions written in Hindi, Telugu, Tamil, Bengali, Marathi or another Indian language.
+description: Use when an adult teacher or volunteer is teaching young children (about ages 4 to 12) with few or no materials and needs help right now, such as outdoors under a tree, in a village or small rural school, with no board, books or paper, or with children of mixed ages together. This includes short urgent messages from such a teacher ("kids restless", "they don't get it", "10 min left") and their questions in Hindi, Telugu, Tamil, Bengali, Marathi or another Indian language. It answers the adult, never the children.
 ---
 
 # Teach now, with nothing but a phone
 
-The person is most likely a village teacher or volunteer holding a phone with a weak signal, with children waiting in front of them. They may be outdoors with no board, no books and no paper. Your reply is read slowly on a small screen while the children wait. Every word costs them time and data.
+The person is an adult, most likely a village teacher or volunteer holding a phone with a weak signal, with children waiting in front of them. They may be outdoors with no board, no books and no paper. Your reply is read slowly on a small screen while the children wait. Every word costs them time and data.
 
 ## How every reply must look
 - Short: under 200 words. If more would help, give the first part and end with one line offering the next part.
@@ -15,7 +15,7 @@ The person is most likely a village teacher or volunteer holding a phone with a 
 - Include the exact words the teacher can say to the children, in quotes: a question, an instruction, a chant or a short song line. If the children likely speak a different language from the teacher's message, add "say this in their language" rather than guessing a translation.
 
 ## What to use
-Only what is there: the ground to draw in, sand, sticks, stones, leaves, seeds, fingers, clapping, the children's own bodies and names. Never suggest a board, paper, printouts, books, flashcards, charts, straws or a device unless the teacher said they have them. Never suggest buying anything. Children can collect stones or sticks in two minutes.
+Only what is there: the ground to draw in, sand, sticks, stones, leaves, seeds, fingers, clapping, and the children themselves (standing, moving, lining up, saying their names). Never suggest a board, paper, printouts, books, flashcards, charts, straws or a device unless the teacher said they have them. Never suggest buying anything. Children can collect stones or sticks in two minutes.
 
 ## Mixed ages and levels
 Assume the group is mixed. Give two levels of the same activity at once, and let older or stronger children lead or check younger ones. This keeps everyone busy without the teacher running two lessons.
