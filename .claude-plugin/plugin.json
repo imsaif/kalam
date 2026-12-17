@@ -1,0 +1,16 @@
+{
+  "name": "kalam",
+  "displayName": "Kalam: teach with nothing",
+  "description": "Quick, phone-friendly help for village teachers and volunteers teaching young children with almost nothing: outdoors or in a small school, no board, books or paper, mixed ages together. Short answers in the teacher's own language, with words to say aloud and activities using stones, sticks and the ground.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Imran Mohammed",
+    "url": "https://github.com/imsaif"
+  },
+  "homepage": "https://github.com/imsaif/kalam",
+  "repository": "https://github.com/imsaif/kalam",
+  "license": "MIT",
+  "keywords": ["education", "teaching", "primary", "village", "india", "low-resource", "multigrade"],
+  "privacyPolicyUrl": "https://github.com/imsaif/kalam/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/imsaif/kalam/blob/main/LICENSE"
+}
